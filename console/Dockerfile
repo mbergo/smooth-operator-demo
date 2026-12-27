@@ -1,8 +1,8 @@
 # The console: the `smooth` terminal app, served in the browser by ttyd.
-FROM golang:1.24-alpine AS build
+FROM golang:1.26-alpine AS build
 WORKDIR /src
 COPY tui/ ./
-RUN go mod tidy && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/smooth .
+RUN go mod download && CGO_ENABLED=0 go build -trimpath -ldflags="-s -w -X main.version=0.1.0" -o /out/smooth .
 
 FROM alpine/k8s:1.31.4 AS kubectl
 

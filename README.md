@@ -3,9 +3,30 @@
 A live demo of [Smooth Operator](https://github.com/mbergo/smooth-operator): say what you want in plain
 language, review the plan, approve it, and watch it ship or undo itself.
 
-**Try it: https://smooth.sm4rtone.tech**
+## Three ways in
 
-![The terminal app](docs/terminal.png)
+People like options, so the same console comes three ways. All of them talk to the same live cluster.
+
+| | How |
+|---|---|
+| **Browser** | Open **https://so.sm4rt.one** |
+| **Desktop app** | Download the AppImage from the [latest release](https://github.com/mbergo/smooth-operator-demo/releases/latest) and run it |
+| **Your own terminal** | Run the one-liner below (Linux and macOS) |
+
+```sh
+curl -fsSL "https://github.com/mbergo/smooth-operator-demo/releases/latest/download/smooth-$(uname -s | tr A-Z a-z)-$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')" -o smooth && chmod +x smooth && ./smooth demo
+```
+
+![The desktop app](docs/desktop.png)
+
+The desktop app is the terminal console in its own window, with buttons for the common actions and
+ready-made things to say. The terminal app is one Go binary:
+
+```
+smooth demo             attach to the public demo
+smooth --remote URL     attach to any Smooth Operator console server
+smooth                  run against your own cluster, through kubectl
+```
 
 Everything here runs as one group of containers. This repository is the whole definition of the demo:
 change a file, run `docker compose up -d`, and the demo matches the repository again.
@@ -18,6 +39,8 @@ change a file, run `docker compose up -d`, and the demo matches the repository a
 | `bootstrap` | Applies `./cluster` to that cluster, then exits. |
 | `console` | The `smooth` terminal app (`./tui`), served in the browser by ttyd. |
 | `llm-alias` | Forwards model requests to OpenAI and swaps the model name (see below). |
+
+Outside the containers, `./desktop` is the desktop app (Electron, with the terminal embedded).
 
 Inside the cluster: the operator, pinned to one commit of its own repository, and a namespace
 `smooth-demo` with a small `web` workload to change.
@@ -54,7 +77,7 @@ You need Docker with Compose, and a Traefik in front if you want a public name.
 git clone https://github.com/mbergo/smooth-operator-demo && cd smooth-operator-demo
 sh scripts/build-operator.sh       # builds the operator image into ./images
 cp .env.example operator.env       # fill it in; it never enters the repository
-printf 'DEMO_HOST=smooth.example.com\nPROXY_NETWORK=coolify\nSMOOTH_BUCKET=my-bucket\n' > .env
+printf 'DEMO_HOST=so.example.com\nPROXY_NETWORK=coolify\nSMOOTH_BUCKET=my-bucket\n' > .env
 docker compose up -d --build
 ```
 
@@ -74,7 +97,8 @@ docker-compose.yml     the group of containers
 cluster/operator       the operator, pinned, with its permissions narrowed
 cluster/demo           the demo namespace, its limits and the web workload
 cluster/console        what the public terminal is allowed to do
-tui/                   the terminal app (Go, Bubble Tea)
+tui/                   the terminal app (Go, Bubble Tea); also attaches to a remote console
+desktop/               the desktop app (Electron + xterm.js)
 console/               image that serves the terminal app in the browser
 shim/                  llm-alias
 scripts/               bootstrap and operator image build

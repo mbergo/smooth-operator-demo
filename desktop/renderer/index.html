@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https: wss:; img-src 'self' data:">
+<title>Smooth Operator</title>
+<link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="bar">
+  <div class="brand"><span class="gem">◆</span> SMOOTH OPERATOR</div>
+  <div class="grow"></div>
+  <div id="status" class="status off"><span class="dot"></span><span id="status-text">connecting</span></div>
+  <div class="winbtns">
+    <button id="w-min" title="Minimize">─</button>
+    <button id="w-max" title="Maximize">▢</button>
+    <button id="w-close" class="close" title="Close">✕</button>
+  </div>
+</header>
+<main>
+  <aside id="rail">
+    <div class="group">
+      <div class="label">ACTIONS</div>
+      <button data-keys="/" class="primary"><kbd>/</kbd> Ask in plain language</button>
+      <button data-keys="n"><kbd>n</kbd> New from preset</button>
+      <button data-keys="a"><kbd>a</kbd> Approve selected</button>
+      <button data-keys="d"><kbd>d</kbd> Remove selected</button>
+    </div>
+    <div class="group">
+      <div class="label">TRY SAYING</div>
+      <button class="idea" data-ask="scale web to 3 replicas">scale web to 3 replicas</button>
+      <button class="idea" data-ask="add autoscaling to web, between 2 and 6 replicas, at 70% cpu">add autoscaling to web, 2 to 6 replicas</button>
+      <button class="idea" data-ask="expose web inside the cluster on port 80">expose web on port 80</button>
+    </div>
+    <div class="group">
+      <div class="label">PREFER YOUR OWN TERMINAL?</div>
+      <div class="hint">The same console runs as a plain terminal app.</div>
+      <code class="cmd">smooth demo</code>
+      <button id="copy-install">Copy install command</button>
+    </div>
+    <div class="grow"></div>
+    <div class="group">
+      <div class="label">SERVER</div>
+      <input id="server" spellcheck="false" autocomplete="off">
+      <button id="reconnect">Reconnect</button>
+      <a id="repo" href="https://github.com/mbergo/smooth-operator-demo" target="_blank">github.com/mbergo/smooth-operator-demo</a>
+    </div>
+  </aside>
+  <section id="stage">
+    <div id="term"></div>
+    <div id="overlay" class="hidden"><div class="card"><div id="overlay-title">Connecting…</div><div id="overlay-sub"></div><button id="overlay-retry">Try again</button></div></div>
+  </section>
+</main>
+<script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
+<script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

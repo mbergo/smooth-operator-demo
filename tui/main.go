@@ -287,10 +287,54 @@ func (m model) key(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
+// version is set at build time.
+var version = "dev"
+
+const usage = `smooth: the Smooth Operator console in your terminal
+
+  smooth demo             attach to the public demo (` + demoServer + `)
+  smooth --remote URL     attach to any Smooth Operator console server
+  smooth                  run against your own cluster, through kubectl
+
+Against your own cluster it reads these from the environment:
+  KUBECONFIG, SMOOTH_NAMESPACE (smooth-demo), SMOOTH_USER, SMOOTH_BUCKET, SMOOTH_GIT_REPO
+SMOOTH_REMOTE=URL is the same as --remote URL.
+`
+
 func main() {
-	if len(os.Args) > 1 && (os.Args[1] == "-h" || os.Args[1] == "--help") {
-		fmt.Println("smooth: terminal console for the Smooth Operator demo")
-		fmt.Println("env: SMOOTH_NAMESPACE (smooth-demo), KUBECONFIG, SMOOTH_USER, SMOOTH_BUCKET, SMOOTH_GIT_REPO")
+	remote := os.Getenv("SMOOTH_REMOTE")
+	args := os.Args[1:]
+	for i := 0; i < len(args); i++ {
+		switch a := args[i]; {
+		case a == "-h" || a == "--help" || a == "help":
+			fmt.Print(usage)
+			return
+		case a == "-v" || a == "--version" || a == "version":
+			fmt.Println("smooth", version)
+			return
+		case a == "demo":
+			remote = demoServer
+		case a == "local":
+			remote = ""
+		case a == "--remote" || a == "-r":
+			if i+1 >= len(args) {
+				fmt.Fprintln(os.Stderr, "smooth: --remote needs a server address")
+				os.Exit(2)
+			}
+			i++
+			remote = args[i]
+		case strings.HasPrefix(a, "--remote="):
+			remote = strings.TrimPrefix(a, "--remote=")
+		default:
+			fmt.Fprintf(os.Stderr, "smooth: unknown argument %q\n\n%s", a, usage)
+			os.Exit(2)
+		}
+	}
+	if remote != "" {
+		if err := runRemote(remote); err != nil {
+			fmt.Fprintln(os.Stderr, "smooth:", err)
+			os.Exit(1)
+		}
 		return
 	}
 	p := tea.NewProgram(newModel(), tea.WithAltScreen())
