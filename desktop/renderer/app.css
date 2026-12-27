@@ -2,8 +2,8 @@
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg); font: 13px/1.4 ui-sans-serif, system-ui, "Inter", sans-serif; overflow: hidden; user-select: none; }
 #bar { height: 40px; display: flex; align-items: center; gap: 14px; padding-left: 14px; border-bottom: 1px solid var(--line); -webkit-app-region: drag; background: linear-gradient(90deg, #111827, var(--bg)); }
-.brand { font-weight: 700; letter-spacing: .08em; color: var(--pink); white-space: nowrap; }
-.brand .gem { color: var(--violet); }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: .08em; color: var(--pink); white-space: nowrap; }
+.brand .gem { width: 24px; height: 24px; -webkit-user-drag: none; }
 .brand .tag { font-weight: 400; letter-spacing: 0; color: var(--dim); margin-left: 12px; }
 .grow { flex: 1; }
 .status { display: flex; align-items: center; gap: 7px; color: var(--dim); font-size: 12px; }

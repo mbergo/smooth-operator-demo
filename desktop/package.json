@@ -1,12 +1,13 @@
 {
   "name": "smooth-operator-desktop",
   "productName": "Smooth Operator",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Desktop app for Smooth Operator: the terminal console in its own window.",
   "author": "Marcus Bergo",
   "license": "MIT",
   "homepage": "https://github.com/mbergo/smooth-operator-demo",
   "main": "main.js",
+  "desktopName": "smooth-operator.desktop",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --linux AppImage"
@@ -22,6 +23,6 @@
   "build": {
     "appId": "one.sm4rt.smooth-operator",
     "files": ["main.js", "preload.js", "renderer/**", "build/icon.png", "node_modules/@xterm/**"],
-    "linux": {"target": "AppImage", "category": "Development", "artifactName": "Smooth-Operator-${version}-${arch}.AppImage"}
+    "linux": {"target": "AppImage", "syncDesktopName": true, "category": "Development", "artifactName": "Smooth-Operator-${version}-${arch}.AppImage"}
   }
 }

@@ -1,3 +1,5 @@
+<p align="center"><img src="icons/smooth-operator-256.png" width="128" alt="Smooth Operator icon"></p>
+
 # Smooth Operator demo
 
 A live demo of [Smooth Operator](https://github.com/mbergo/smooth-operator): say what you want in plain
@@ -90,6 +92,16 @@ The operator currently asks OpenAI for `gpt-4-turbo-preview`, a model name that 
 `llm-alias` forwards each request unchanged except for the model name (`LLM_MODEL`, default `gpt-4.1`).
 It goes away once the operator reads the model from its environment.
 
+## Icons
+
+| | Files | What it is |
+|---|---|---|
+| <img src="icons/smooth-operator-128.png" width="48" alt=""> | `icons/smooth-operator-*.png`, `icons/favicon.ico` | The product icon: the desktop app, the browser tab and this page use it |
+| <img src="icons/smooth-terminal-128.png" width="48" alt=""> | `icons/smooth-terminal-*.png` | The terminal console icon |
+
+`sh icons/make.sh` cuts both out of the two source images in `icons/` and writes every size, including
+the copies the desktop app carries. It needs ImageMagick 7.
+
 ## Layout
 
 ```
@@ -100,6 +112,7 @@ cluster/console        what the public terminal is allowed to do
 tui/                   the terminal app (Go, Bubble Tea); also attaches to a remote console
 desktop/               the desktop app (Electron + xterm.js)
 console/               image that serves the terminal app in the browser
+icons/                 the two icons in every size, and the script that cuts them
 shim/                  llm-alias
 scripts/               bootstrap and operator image build
 ```
