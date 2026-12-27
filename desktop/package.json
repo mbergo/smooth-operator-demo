@@ -1,7 +1,7 @@
 {
   "name": "smooth-operator-desktop",
   "productName": "Smooth Operator",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Desktop app for Smooth Operator: the terminal console in its own window.",
   "author": "Marcus Bergo",
   "license": "MIT",

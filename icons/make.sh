@@ -29,8 +29,11 @@ cut() { # cut <source image> <output name> <smallest size worth keeping>
   # Small sizes fill the whole square, so the drawing gets every pixel.
   for size in 48 32 16; do
     [ "$size" -ge "$3" ] || continue
-    magick "$2-tile.png" -background none -gravity center -extent 1506x1506 \
-      -filter Lanczos -resize "${size}x${size}" -unsharp 0x0.5+0.6+0.01 -strip "$2-$size.png"
+    # At 16 px the drawing needs more contrast and colour to stay readable.
+    tune=""; sharpen=0.6
+    if [ "$size" -eq 16 ]; then tune="-channel RGB -sigmoidal-contrast 6,38% -modulate 112,150 +channel"; sharpen=0.9; fi
+    magick "$2-tile.png" -background none -gravity center -extent 1506x1506 $tune \
+      -filter Lanczos -resize "${size}x${size}" -unsharp "0x0.5+${sharpen}+0.01" -strip "$2-$size.png"
   done
   rm -f "$2-tile.png"
 }

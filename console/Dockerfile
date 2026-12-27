@@ -12,8 +12,9 @@ COPY --from=kubectl /usr/bin/kubectl /usr/local/bin/kubectl
 COPY --from=build /out/smooth /usr/local/bin/smooth
 # The page is ttyd's own, with our tab icon and title swapped in.
 COPY console/index.sh /tmp/index.sh
-COPY icons/smooth-operator-64.png /tmp/icon.png
-RUN sh /tmp/index.sh /tmp/icon.png /usr/share/smooth-index.html && rm /tmp/index.sh /tmp/icon.png
+COPY icons/smooth-operator-16.png icons/smooth-operator-32.png icons/smooth-operator-64.png /tmp/icons/
+RUN sh /tmp/index.sh /usr/share/smooth-index.html /tmp/icons/smooth-operator-16.png /tmp/icons/smooth-operator-32.png \
+      /tmp/icons/smooth-operator-64.png && rm -r /tmp/index.sh /tmp/icons
 USER smooth
 ENV TERM=xterm-256color COLORTERM=truecolor
 EXPOSE 7681

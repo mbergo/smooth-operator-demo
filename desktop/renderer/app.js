@@ -48,7 +48,7 @@ async function connect() {
   ws.onmessage = (ev) => {
     const data = new Uint8Array(ev.data);
     if (data[0] === 48) term.write(data.subarray(1));            // '0': output
-    else if (data[0] === 49) document.title = dec.decode(data.subarray(1)); // '1': title
+    // '1' carries the server's title (process and host name); the window keeps its own name.
   };
   ws.onclose = () => failed('Connection closed', 'Reconnecting…');
 }

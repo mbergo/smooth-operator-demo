@@ -19,6 +19,13 @@ People like options, so the same console comes three ways. All of them talk to t
 curl -fsSL "https://github.com/mbergo/smooth-operator-demo/releases/latest/download/smooth-$(uname -s | tr A-Z a-z)-$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')" -o smooth && chmod +x smooth && ./smooth demo
 ```
 
+On a Linux desktop, this puts the desktop app and the terminal app in your launcher, each with its icon.
+Everything goes under your home folder, and the same line with `| sh -s -- --remove` takes it out again.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/mbergo/smooth-operator-demo/main/install.sh | sh
+```
+
 ![The desktop app](docs/desktop.png)
 
 The desktop app is the terminal console in its own window, with buttons for the common actions and
@@ -97,7 +104,7 @@ It goes away once the operator reads the model from its environment.
 | | Files | What it is |
 |---|---|---|
 | <img src="icons/smooth-operator-128.png" width="48" alt=""> | `icons/smooth-operator-*.png`, `icons/favicon.ico` | The product icon: the desktop app, the browser tab and this page use it |
-| <img src="icons/smooth-terminal-128.png" width="48" alt=""> | `icons/smooth-terminal-*.png` | The terminal console icon |
+| <img src="icons/smooth-terminal-128.png" width="48" alt=""> | `icons/smooth-terminal-*.png` | The terminal icon: the launcher entry for `smooth demo` uses it |
 
 `sh icons/make.sh` cuts both out of the two source images in `icons/` and writes every size, including
 the copies the desktop app carries. It needs ImageMagick 7.
@@ -106,6 +113,7 @@ the copies the desktop app carries. It needs ImageMagick 7.
 
 ```
 docker-compose.yml     the group of containers
+install.sh             puts the desktop app and the terminal app in a Linux launcher
 cluster/operator       the operator, pinned, with its permissions narrowed
 cluster/demo           the demo namespace, its limits and the web workload
 cluster/console        what the public terminal is allowed to do
