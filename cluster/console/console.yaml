@@ -1,0 +1,43 @@
+# What the public terminal is allowed to do: read the demo namespace, and create,
+# approve and delete actions and questions in it. Nothing else, nowhere else.
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: console, namespace: smooth-demo}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: console, namespace: smooth-demo}
+rules:
+  - apiGroups: [smoothoperator.io]
+    resources: [smoothactions, chatsessions]
+    verbs: [get, list, create, patch, delete]
+  - apiGroups: [""]
+    resources: [events, pods, services]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list]
+  - apiGroups: [autoscaling]
+    resources: [horizontalpodautoscalers]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: console, namespace: smooth-demo}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: console}
+subjects: [{kind: ServiceAccount, name: console, namespace: smooth-demo}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: console-operator-status, namespace: smooth-operator-system}
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [smooth-operator-controller-manager]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: console-operator-status, namespace: smooth-operator-system}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: console-operator-status}
+subjects: [{kind: ServiceAccount, name: console, namespace: smooth-demo}]

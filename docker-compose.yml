@@ -1,0 +1,102 @@
+name: smooth-demo
+
+services:
+  # A whole Kubernetes cluster in one container (k3s). Nothing is published on the host.
+  k3s:
+    image: rancher/k3s:v1.31.4-k3s1
+    command:
+      - server
+      - --disable=traefik
+      - --disable=servicelb
+      - --tls-san=k3s
+      - --node-name=demo
+      - --kubelet-arg=max-pods=60
+    privileged: true
+    restart: unless-stopped
+    environment:
+      K3S_KUBECONFIG_OUTPUT: /output/kubeconfig.yaml
+      K3S_KUBECONFIG_MODE: "644"
+    tmpfs: [/run, /var/run]
+    ulimits:
+      nproc: 65535
+      nofile: {soft: 65535, hard: 65535}
+    mem_limit: 4g
+    cpus: 2
+    volumes:
+      - k3s-data:/var/lib/rancher/k3s
+      - ./images:/var/lib/rancher/k3s/agent/images:ro
+      - kubeconfig:/output
+    networks: [demo]
+    healthcheck:
+      test: ["CMD", "kubectl", "get", "--raw=/readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # Applies ./cluster to the cluster, then exits. Run it again after any change in ./cluster.
+  bootstrap:
+    image: alpine/k8s:1.31.4
+    depends_on:
+      k3s: {condition: service_healthy}
+    restart: "no"
+    environment:
+      KUBECONFIG: /work/kubeconfig.yaml
+    volumes:
+      - kubeconfig:/kubeconfig:ro
+      - ./cluster:/cluster:ro
+      - ./scripts:/scripts:ro
+      - ./operator.env:/secrets/operator.env:ro
+      - console-kube:/console-kube
+    entrypoint: ["/bin/sh", "/scripts/bootstrap.sh"]
+    networks: [demo]
+
+  # The terminal app, served in the browser. It holds only the console account.
+  console:
+    build: {context: ., dockerfile: console/Dockerfile}
+    image: smooth-console:demo
+    depends_on:
+      bootstrap: {condition: service_completed_successfully}
+    restart: unless-stopped
+    environment:
+      KUBECONFIG: /kube/config
+      SMOOTH_BUCKET: ${SMOOTH_BUCKET:-}
+    volumes:
+      - console-kube:/kube:ro
+    mem_limit: 512m
+    networks: [demo, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${PROXY_NETWORK:-coolify}
+      - traefik.http.routers.smooth-demo.rule=Host(`${DEMO_HOST:-smooth.localhost}`)
+      - traefik.http.routers.smooth-demo.entrypoints=https
+      - traefik.http.routers.smooth-demo.tls=true
+      - traefik.http.routers.smooth-demo.tls.certresolver=letsencrypt
+      - traefik.http.routers.smooth-demo-http.rule=Host(`${DEMO_HOST:-smooth.localhost}`)
+      - traefik.http.routers.smooth-demo-http.entrypoints=http
+      - traefik.http.routers.smooth-demo-http.middlewares=smooth-demo-https
+      - traefik.http.middlewares.smooth-demo-https.redirectscheme.scheme=https
+      - traefik.http.services.smooth-demo.loadbalancer.server.port=7681
+
+  # Swaps the retired model name the operator asks for. Reached from the cluster at 172.31.77.10.
+  llm-alias:
+    build: {context: ., dockerfile: shim/Dockerfile}
+    image: smooth-llm-alias:demo
+    restart: unless-stopped
+    environment:
+      MODEL: ${LLM_MODEL:-gpt-4.1}
+    mem_limit: 128m
+    networks:
+      demo: {ipv4_address: 172.31.77.10}
+
+volumes:
+  console-kube:
+  k3s-data:
+  kubeconfig:
+
+networks:
+  demo:
+    ipam:
+      config: [{subnet: 172.31.77.0/24}]
+  proxy:
+    name: ${PROXY_NETWORK:-coolify}
+    external: true

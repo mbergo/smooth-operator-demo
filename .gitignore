@@ -1,0 +1,5 @@
+operator.env
+.build/
+images/*.tar
+kubeconfig/
+.env

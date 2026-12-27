@@ -1,0 +1,81 @@
+# Smooth Operator demo
+
+A live demo of [Smooth Operator](https://github.com/mbergo/smooth-operator): say what you want in plain
+language, review the plan, approve it, and watch it ship or undo itself.
+
+**Try it: https://smooth.sm4rtone.tech**
+
+![The terminal app](docs/terminal.png)
+
+Everything here runs as one group of containers. This repository is the whole definition of the demo:
+change a file, run `docker compose up -d`, and the demo matches the repository again.
+
+## What runs
+
+| Container | What it is |
+|---|---|
+| `k3s` | A whole Kubernetes cluster in one container. Nothing is published on the host. |
+| `bootstrap` | Applies `./cluster` to that cluster, then exits. |
+| `console` | The `smooth` terminal app (`./tui`), served in the browser by ttyd. |
+| `llm-alias` | Forwards model requests to OpenAI and swaps the model name (see below). |
+
+Inside the cluster: the operator, pinned to one commit of its own repository, and a namespace
+`smooth-demo` with a small `web` workload to change.
+
+## Using the terminal
+
+| Key | What it does |
+|---|---|
+| `/` | Ask in plain language, for example "add autoscaling to web, between 2 and 6 replicas" |
+| `n` | Start from a ready-made action (expose, scale, autoscale, break on purpose) |
+| `a` | Approve the selected action |
+| `d` | Remove the selected action |
+| `↑` `↓` | Select; `pgup` / `pgdn` scroll the detail |
+
+Nothing is applied until someone approves it. If a rollout does not become healthy, the operator puts
+the previous state back. Every approved plan is also stored in an S3 bucket as manifests and a Helm chart.
+
+## What a visitor can and cannot do
+
+The demo is open, so it is fenced:
+
+- The terminal holds a service account that can only read `smooth-demo` and create, approve and delete
+  actions and questions there (`cluster/console/console.yaml`).
+- The operator can only change things inside `smooth-demo` (`cluster/operator/scope.yaml`). A plan aimed
+  at any other namespace is refused and rolled back.
+- `smooth-demo` has a quota, forbids privileged pods and cannot reach the internet
+  (`cluster/demo`).
+
+## Run your own
+
+You need Docker with Compose, and a Traefik in front if you want a public name.
+
+```sh
+git clone https://github.com/mbergo/smooth-operator-demo && cd smooth-operator-demo
+sh scripts/build-operator.sh       # builds the operator image into ./images
+cp .env.example operator.env       # fill it in; it never enters the repository
+printf 'DEMO_HOST=smooth.example.com\nPROXY_NETWORK=coolify\nSMOOTH_BUCKET=my-bucket\n' > .env
+docker compose up -d --build
+```
+
+Both the bucket and the model key are optional: without the bucket there is no stored record, and
+without the key only ready-made actions work.
+
+## About `llm-alias`
+
+The operator currently asks OpenAI for `gpt-4-turbo-preview`, a model name that has been retired.
+`llm-alias` forwards each request unchanged except for the model name (`LLM_MODEL`, default `gpt-4.1`).
+It goes away once the operator reads the model from its environment.
+
+## Layout
+
+```
+docker-compose.yml     the group of containers
+cluster/operator       the operator, pinned, with its permissions narrowed
+cluster/demo           the demo namespace, its limits and the web workload
+cluster/console        what the public terminal is allowed to do
+tui/                   the terminal app (Go, Bubble Tea)
+console/               image that serves the terminal app in the browser
+shim/                  llm-alias
+scripts/               bootstrap and operator image build
+```

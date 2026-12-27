@@ -1,0 +1,35 @@
+# The demo is public, so the operator may only change things inside smooth-demo.
+# It keeps read access everywhere (its caches need it) and full access to its own resources.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: smooth-demo-operator-read}
+rules:
+  - apiGroups: [""]
+    resources: [pods, services, events]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list, watch]
+  - apiGroups: [autoscaling]
+    resources: [horizontalpodautoscalers]
+    verbs: [get, list, watch]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses]
+    verbs: [get, list, watch]
+  - apiGroups: [smoothoperator.io]
+    resources: [chatsessions, smoothactions]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: smooth-demo-operator-read}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: smooth-demo-operator-read}
+subjects:
+  - {kind: ServiceAccount, name: smooth-operator-controller-manager, namespace: smooth-operator-system}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: smooth-operator-manager, namespace: smooth-demo}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: smooth-operator-manager-role}
+subjects:
+  - {kind: ServiceAccount, name: smooth-operator-controller-manager, namespace: smooth-operator-system}

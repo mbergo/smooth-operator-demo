@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# The operator as published in its own repository, pinned to one commit.
+resources:
+  - scope.yaml
+  - https://github.com/mbergo/smooth-operator//config/default?ref=5f405369cbecee70b9231a3d89e9e9d60f3fd9df
+images:
+  - name: controller
+    newName: smooth-operator
+    newTag: demo
+patches:
+  - target: {kind: Deployment, name: smooth-operator-controller-manager}
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/envFrom
+        value:
+          - secretRef: {name: smooth-operator-env}
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: Never
+  # Drop the cluster-wide write access; scope.yaml gives it back inside smooth-demo only.
+  - patch: |-
+      $patch: delete
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: ClusterRoleBinding
+      metadata:
+        name: smooth-operator-manager-rolebinding
